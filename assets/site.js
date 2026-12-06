@@ -25,6 +25,42 @@
     items.forEach(function (el) { el.classList.add('is-in'); });
   }
 
+  /* Podium op de homepage: het licht volgt de aanwijzer en keert terug naar zijn gezicht.
+     Foto en portfoliotegels bewegen licht tegen elkaar in, zodat er diepte ontstaat. */
+  var stage = document.querySelector('[data-stage]');
+  var kalm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var muis = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (stage && muis && !kalm) {
+    /* Thuispositie van het licht: zijn gezicht, afgeleid van waar de foto nu staat. */
+    var thuis = { x: 0.64, y: 0.30 };
+    var foto = stage.querySelector('.stage__img');
+    var meet = function () {
+      var r = stage.getBoundingClientRect(), f = foto.getBoundingClientRect();
+      if (r.width && f.width) thuis.x = Math.min(0.9, Math.max(0.1, (f.left - r.left + f.width * 0.475) / r.width));
+    };
+    meet();
+    window.addEventListener('resize', function () { meet(); doel.x = thuis.x; doel.y = thuis.y; start(); });
+    var doel = { x: thuis.x, y: thuis.y }, nu = { x: thuis.x, y: thuis.y }, bezig = 0;
+    var teken = function () {
+      nu.x += (doel.x - nu.x) * 0.085;
+      nu.y += (doel.y - nu.y) * 0.085;
+      stage.style.setProperty('--sx', (nu.x * 100).toFixed(2) + '%');
+      stage.style.setProperty('--sy', (nu.y * 100).toFixed(2) + '%');
+      stage.style.setProperty('--px', ((nu.x - 0.5) * 2).toFixed(3));
+      stage.style.setProperty('--py', ((nu.y - 0.5) * 2).toFixed(3));
+      bezig = (Math.abs(doel.x - nu.x) > 0.0008 || Math.abs(doel.y - nu.y) > 0.0008) ? requestAnimationFrame(teken) : 0;
+    };
+    var start = function () { if (!bezig) bezig = requestAnimationFrame(teken); };
+    stage.addEventListener('pointermove', function (e) {
+      var r = stage.getBoundingClientRect();
+      doel.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      doel.y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      start();
+    });
+    stage.addEventListener('pointerleave', function () { doel.x = thuis.x; doel.y = thuis.y; start(); });
+    start();
+  }
+
   /* Werkoverzicht: filteren op soort werk en op opdracht of eigen initiatief. */
   var grid = document.querySelector('[data-grid]');
   if (grid) {
