@@ -202,7 +202,6 @@ a.proof__item:hover{background:var(--panel)}
 .marquee span:nth-child(3n+1){color:var(--ink)}
 .marquee__track--terug span:nth-child(3n+1){color:#b9b9b3}
 .marquee__track--terug span:nth-child(3n+2){color:var(--ink)}
-@media (hover:hover){.clients:hover .marquee__track{animation-play-state:paused}}
 @keyframes slide{to{transform:translateX(-50%)}}
 
 /* HOME: diensten */
